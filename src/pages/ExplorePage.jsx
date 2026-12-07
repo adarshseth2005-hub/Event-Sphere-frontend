@@ -5,7 +5,6 @@ import { useEventFilters } from '@/hooks/useEventFilters';
 import api from '@/lib/axios';
 import { useEffect, useRef, useState } from 'react';
 import { useInView } from "react-intersection-observer"
-import { Calendar, MapPin, RefreshCcw, Search } from 'lucide-react';
 
 export default function ExplorePage() {
   const [isLoading, setIsLoading] = useState(false);
@@ -33,7 +32,7 @@ export default function ExplorePage() {
       setIsMoreLoading(true);
     }
 
-    const str = `${apiQueryString()}&page=${page}`
+    let str = [`${apiQueryString()}`, `page=${page}`].filter(Boolean).join("&");
   
     try {
 
