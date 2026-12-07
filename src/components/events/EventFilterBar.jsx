@@ -1,8 +1,18 @@
-import { setFormat } from "@/store/slices/filterSlice";
-import { useDispatch } from "react-redux";
+import { useEventFilters } from "@/hooks/useEventFilters";
 
 export default function EventFilterBar() {
-    const dispatch = useDispatch();
+    const {updateParams, searchParams, filters} = useEventFilters();
+
+    function handleFormatChange(format) {
+        updateParams({ format });
+    }
+
+    function handleEntry(entry) {
+        updateParams({ "isPaid": entry })
+    }
+
+    const activeFormat = searchParams.get("format") || filters.format;
+
     return (
         <div className="space-y-4">
             {/* Top Search & Primary Filters Row */}
@@ -191,8 +201,8 @@ export default function EventFilterBar() {
                     (<button
                         key={i}
                         type="button"
-                        onClick={() => dispatch(setFormat(f))}
-                        className="px-2.5 py-1 rounded-lg border text-xs font-medium capitalize transition-all cursor-pointer bg-stone-800 text-white border-stone-800"
+                        onClick={() => handleFormatChange(f)}
+                        className={`px-2.5 py-1 rounded-lg border text-xs font-medium capitalize transition-all cursor-pointer ${activeFormat === f ? "bg-stone-800 text-white border-stone-800" : "bg-white border-[#DDD9CE] text-stone-600 hover:bg-stone-50"}`}
                     >
                         {f === "" ? "All Formats" : f}
                     </button>)
@@ -200,22 +210,34 @@ export default function EventFilterBar() {
                 </div>
 
                 <div className="flex items-center gap-2">
-                    <span className="font-semibold text-stone-700">Admission:</span>
+                    <span className="font-semibold text-stone-700">Entry:</span>
                     <button
                         type="button"
-                        className="px-2.5 py-1 rounded-lg border text-xs font-medium transition-all cursor-pointer bg-stone-800 text-white border-stone-800"
+                        onClick={() => handleEntry("")}
+                        className={`px-2.5 py-1 rounded-lg border text-xs font-medium transition-all cursor-pointer ${filters.isPaid === "" || null
+                            ? "bg-stone-800 text-white border-stone-800"
+                            : "bg-white border-[#DDD9CE] text-stone-600"
+                            }`}
                     >
                         All
                     </button>
                     <button
                         type="button"
-                        className="px-2.5 py-1 rounded-lg border text-xs font-medium transition-all cursor-pointer bg-white border-[#DDD9CE] text-stone-600 hover:bg-stone-50"
+                        onClick={() => handleEntry(false)} // ispaid : false
+                        className={`px-2.5 py-1 rounded-lg border text-xs font-medium transition-all cursor-pointer ${filters.isPaid === false
+                            ? "bg-emerald-700 text-white border-emerald-700"
+                            : "bg-white border-[#DDD9CE] text-stone-600 hover:bg-stone-50"
+                            }`}
                     >
                         Free
                     </button>
                     <button
                         type="button"
-                        className="px-2.5 py-1 rounded-lg border text-xs font-medium transition-all cursor-pointer bg-white border-[#DDD9CE] text-stone-600 hover:bg-stone-50"
+                        onClick={() => handleEntry(true)} // ispaid : true
+                        className={`px-2.5 py-1 rounded-lg border text-xs font-medium transition-all cursor-pointer ${filters.isPaid === true
+                                ? "bg-stone-800 text-white border-stone-800"
+                                : "bg-white border-[#DDD9CE] text-stone-600 hover:bg-stone-50"
+                            }`}
                     >
                         Paid
                     </button>

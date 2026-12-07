@@ -1,31 +1,47 @@
 import Skeleton from '@/components/common/Skeleton';
 import EventCard from '@/components/events/EventCard';
-import api from '@/lib/axios';
-import { Calendar, MapPin, RefreshCcw, Search } from 'lucide-react';
-import { useEffect, useState } from 'react';
-import { Link } from 'react-router';
-import { useInView } from "react-intersection-observer"
 import EventFilterBar from '@/components/events/EventFilterBar';
-import { useSelector } from 'react-redux';
+import { useEventFilters } from '@/hooks/useEventFilters';
+import api from '@/lib/axios';
+import { useEffect, useRef, useState } from 'react';
+import { useInView } from "react-intersection-observer"
+import { Calendar, MapPin, RefreshCcw, Search } from 'lucide-react';
 
 export default function ExplorePage() {
   const [isLoading, setIsLoading] = useState(false);
   const [isMoreLoading, setIsMoreLoading] = useState(false);
   const [events, setEvents] = useState([]);
-  const [pagination, setPagination] = useState({ page: 1, total: 0, hasMore: false });
+  const [pagination, setPagination] = useState({
+    page: 1,
+    total: 0, 
+    hasMore: false
+  });
 
-  const filters = useSelector((store)=> store.filters);
+  const activeRequestId = useRef(0);
+  const {filters, apiQueryString} = useEventFilters();
 
   async function fetchEvents(page = 1, append = false) {
+
+    // race condition solution
+    const thisRequestId = ++activeRequestId.current;
+
+    // pagination
     if (page == 1) {
       setIsLoading(true);
     }
     else {
       setIsMoreLoading(true);
     }
+
+    const str = `${apiQueryString()}&page=${page}`
+  
     try {
 
-      const { data: events, pagination } = await api.get(`/api/events?page=${page}&format=${filters.format}`);
+      const { data: events, pagination } = await api.get(`/api/events?${str}`);
+
+      if(thisRequestId !== activeRequestId.current){
+        return;
+      }
 
       if (append) {
         setEvents((prev) => [...prev, ...events]);
@@ -43,10 +59,9 @@ export default function ExplorePage() {
 
   }
 
-
   useEffect(() => {
     fetchEvents(1, false);
-  }, [filters.format])
+  }, [filters])
 
   const { ref: observerRef, inView } = useInView({
     threshold: 0.5,
